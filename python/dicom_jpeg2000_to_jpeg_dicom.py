@@ -9,9 +9,10 @@ __author__ = 'tdiprima'
 __version__ = '1.0'
 __license__ = 'MIT'
 
-import os
 import io
-import pydicom
+import os
+from pathlib import Path
+
 from pydicom import dcmread
 from pydicom.uid import JPEGBaseline, JPEG2000, JPEG2000Lossless
 from pydicom.encaps import encapsulate
@@ -19,7 +20,7 @@ from PIL import Image
 
 
 def reencode_jpeg2000_as_jpeg_dicom(input_dir, output_dir="processed"):
-    os.makedirs(output_dir, exist_ok=True)
+    Path(output_dir).mkdir(exist_ok=True, parents=True)
 
     for filename in os.listdir(input_dir):
         if not filename.lower().endswith(".dcm"):
@@ -29,10 +30,10 @@ def reencode_jpeg2000_as_jpeg_dicom(input_dir, output_dir="processed"):
         ds = dcmread(dicom_path)
 
         tsuid = ds.file_meta.TransferSyntaxUID
-        is_jpeg2000 = tsuid in [JPEG2000, JPEG2000Lossless,
+        is_jpeg2000 = tsuid in (JPEG2000, JPEG2000Lossless,
                                 "1.2.840.10008.1.2.4.90",
-                                "1.2.840.10008.1.2.4.91"]
-        is_jpeg = tsuid.startswith("1.2.840.10008.1.2.4.5")
+                                "1.2.840.10008.1.2.4.91")
+        tsuid.startswith("1.2.840.10008.1.2.4.5")
 
         # Only re-encode if it's JPEG 2000
         if not is_jpeg2000:

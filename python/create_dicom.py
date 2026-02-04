@@ -5,9 +5,10 @@ Author: tdiprima
 """
 __author__ = 'tdiprima'
 
+from pathlib import Path
+
 import pydicom
-from pydicom.dataset import Dataset, FileDataset
-from pydicom.uid import JPEG2000Lossless
+from pydicom.dataset import FileDataset
 from pydicom.encaps import encapsulate
 
 # Paths
@@ -15,8 +16,7 @@ jpeg2000_image_path = "output_image.jp2"  # Pre-encoded JPEG 2000 image
 output_dicom_path = "test_jpeg2000.dcm"
 
 # Step 1: Read JPEG 2000 bytes
-with open(jpeg2000_image_path, "rb") as jp2_file:
-    jpeg2000_bytes = jp2_file.read()
+jpeg2000_bytes = Path(jpeg2000_image_path).read_bytes()
 
 # Step 2: Encapsulate the JPEG 2000 data
 encapsulated_data = encapsulate([jpeg2000_bytes])  # Encapsulate into fragments
