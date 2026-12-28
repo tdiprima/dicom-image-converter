@@ -1,83 +1,67 @@
 # DICOM Image Converter
+
 ![License](https://img.shields.io/github/license/tdiprima/dicom-image-converter)
 ![Languages](https://img.shields.io/github/languages/top/tdiprima/dicom-image-converter)
 ![Contributions](https://img.shields.io/badge/contributions-welcome-brightgreen)
 
-This project aims to:
+Converts medical images (DICOM files) from JPEG 2000 to standard JPEG, for software that cannot open JPEG 2000. Your original files are not changed.
 
-- Read DICOM files from a directory.
-- Detect the image encoding (JPEG, JPEG 2000, etc.).
-- Convert JPEG 2000 images to standard JPEG.
-- Update the DICOM metadata to reflect the conversion.
-- Save the processed DICOM files without modifying the originals.
+## Quick start
 
----
+**You need:** Python 3.10 or newer. The commands below are for macOS or Linux.
 
-## Current Status
+From the project folder, install once:
 
-### Java Maven Code
-- **What Works**:
-  - Reads DICOM files.
-  - Detects some image encodings correctly.
-  - Re-encodes single-frame, unsigned 8-bit grayscale JPEG 2000 → JPEG.
-- **Known Limitations**:
-  - Multi-frame, color and high-bit-depth images are rejected with an error. No output is written for them.
-  - If any file fails, the program continues with the rest, then exits with status 1.
-
-### Getting Started
-
-```sh
-mvn clean package
-java -jar target/dicom-image-converter-1.0-SNAPSHOT.jar ./img/
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install "pydicom>=2.4.4,<3.1" pillow pylibjpeg pylibjpeg-openjpeg
 ```
 
-### Python Scripts
+Then try the included sample image:
 
-- **Scripts**:
-  - `dicom_jpeg2000_to_jpeg.py` – Decodes JPEG/JPEG 2000 DICOM images to `.jpg` files.
-  - `dicom_jpeg2000_to_jpeg_dicom.py` – Re-encodes JPEG 2000 DICOMs into standard JPEG DICOMs.
-- **Supported input**: unsigned 8-bit grayscale or color, single-frame or multi-frame. `dicom_jpeg2000_to_jpeg.py` writes one numbered `.jpg` per frame for multi-frame files.
-- **Errors**: other layouts (such as 12-bit or 16-bit images) and unreadable files are reported and skipped. The script then exits with status 1.
-- **Dependencies**:
-  - [pydicom](https://pydicom.github.io/) (tested with 2.4.4, 3.0.1 and 3.0.2; 4.x is not supported)
-  - [pylibjpeg](https://github.com/pydicom/pylibjpeg)
-  - [pylibjpeg-openjpeg](https://github.com/pydicom/pylibjpeg-openjpeg)
-  - [Pillow](https://pillow.readthedocs.io/en/stable/)
+```bash
+cd python
+python dicom_jpeg2000_to_jpeg_dicom.py
+```
 
-The Python solution is currently the most reliable way to re-encode JPEG 2000 DICOMs to JPEG.
+Success looks like this:
 
----
+```text
+Re-encoded and saved: processed/test_jpeg2000_jpeg.dcm
+Done! 0 failed
+```
 
-## Future Plans
+## Convert your own files
 
-1. **Java Codec Improvements**  
-   Support multi-frame and color images in Java.
+Still in the `python` folder, **replace the two paths at the end** (input folder, then output folder):
 
-2. **Refinement & Testing**  
-   Support 16-bit grayscale images.
+```bash
+python -c 'import sys; from dicom_jpeg2000_to_jpeg_dicom import reencode_jpeg2000_as_jpeg_dicom as convert; sys.exit(bool(convert(sys.argv[1], sys.argv[2])))' "/path/to/input" "/path/to/output"
+```
 
-3. **Documentation**  
-   Provide step-by-step usage instructions for both the Java code and the Python scripts.
+Use a new, empty output folder. Existing files with the same name are overwritten.
 
----
+## Find your results
 
-## Getting Started (Python)
+The sample goes to `python/processed/`. Your own files go to the output folder you chose.
 
-1. **Install Dependencies**:
+| Message | Meaning |
+|---|---|
+| `Re-encoded and saved` | Converted. The new file name ends in `_jpeg.dcm`. |
+| `Skipping` | Not JPEG 2000. **No output file is written.** |
+| `Failed` | Unreadable or unsupported. The other files still run. |
 
-   ```bash
-   pip install "pydicom>=2.4.4,<3.1" pillow pylibjpeg pylibjpeg-openjpeg
-   ```
+**Compare the number of input and output files.** Skipped files do not count as failures.
 
-2. **Run the Conversion**:
+## Watch out for
 
-   ```bash
-   python dicom_jpeg2000_to_jpeg_dicom.py
-   ```
+- **Patient data stays in the output.** This tool does not anonymize. Keep real patient files out of this repository.
+- **Quality loss is permanent.** Standard JPEG discards some image detail. Keep the originals.
+- **Only 8-bit images work.** 12-bit and 16-bit images are rejected.
+- **Subfolders are ignored**, and file names must end in `.dcm`.
 
-   This will read `.dcm` files from `../img` by default and save re-encoded DICOM files in a new `processed/` folder.
+## More
 
----
-
-## License
-[MIT](LICENSE)
+- [TECHNICAL.md](TECHNICAL.md): plain `.jpg` export, the Java version, supported formats, exit codes, and tests
+- [MIT License](LICENSE)
