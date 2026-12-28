@@ -2,6 +2,7 @@ package com.dicom.converter;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 
@@ -22,7 +23,11 @@ public class ImageConverter {
     }
 
     // Encode a BufferedImage as standard JPEG
-    public static void encodeAsJPEG(BufferedImage image, File outputFile) throws IOException {
-        ImageIO.write(image, "JPEG", outputFile);
+    public static byte[] encodeAsJPEG(BufferedImage image) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        if (!ImageIO.write(image, "JPEG", out)) {
+            throw new IOException("No JPEG writer accepts this image type");
+        }
+        return out.toByteArray();
     }
 }

@@ -48,13 +48,12 @@ public class Main {
             System.out.println("Detected JPEG 2000 encoding in: " + dicomFile.getName());
 
             // Decode JPEG 2000 and convert to standard JPEG
-            File tempJpegFile = new File("temp_image.jpg"); // Temporary file for standard JPEG
             BufferedImage rawImage = ImageConverter.decodeJPEG2000(dicomFile); // Decode JPEG 2000
-            ImageConverter.encodeAsJPEG(rawImage, tempJpegFile); // Encode as JPEG
+            byte[] jpegData = ImageConverter.encodeAsJPEG(rawImage); // Encode as JPEG
 
             // Save updated DICOM file in outputDir
             File updatedDicomFile = new File(outputDir, dicomFile.getName());
-            DicomMetadataUpdater.updateDicomWithJPEG(dicomFile, tempJpegFile, updatedDicomFile);
+            DicomMetadataUpdater.updateDicomWithJPEG(dicomFile, jpegData, updatedDicomFile);
 
             System.out.println("Converted and saved updated DICOM: " + updatedDicomFile.getAbsolutePath());
         } else {

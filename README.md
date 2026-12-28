@@ -36,7 +36,7 @@ java -jar target/dicom-image-converter-1.0-SNAPSHOT.jar ./img/
   - `dicom_jpeg2000_to_jpeg.py` – Decodes JPEG/JPEG 2000 DICOM images to `.jpg` files.
   - `dicom_jpeg2000_to_jpeg_dicom.py` – Re-encodes JPEG 2000 DICOMs into standard JPEG DICOMs.
 - **Dependencies**:
-  - [pydicom](https://pydicom.github.io/)
+  - [pydicom](https://pydicom.github.io/) (tested with 2.4.4, 3.0.1 and 3.0.2; 4.x is not supported)
   - [pylibjpeg](https://github.com/pydicom/pylibjpeg)
   - [pylibjpeg-openjpeg](https://github.com/pydicom/pylibjpeg-openjpeg)
   - [Pillow](https://pillow.readthedocs.io/en/stable/)
@@ -63,7 +63,7 @@ The Python solution is currently the most reliable way to re-encode JPEG 2000 DI
 1. **Install Dependencies**:
 
    ```bash
-   pip install pydicom pillow pylibjpeg pylibjpeg-openjpeg
+   pip install "pydicom>=2.4.4,<3.1" pillow pylibjpeg pylibjpeg-openjpeg
    ```
 
 2. **Run the Conversion**:

@@ -14,9 +14,34 @@ import os
 from pathlib import Path
 
 from pydicom import dcmread
-from pydicom.uid import JPEGBaseline, JPEG2000, JPEG2000Lossless
+from pydicom.uid import JPEGBaseline8Bit, JPEG2000, JPEG2000Lossless, generate_uid
 from pydicom.encaps import encapsulate
+from pydicom.multival import MultiValue
 from PIL import Image
+
+
+def _append(ds, keyword, value):
+    old = ds.get(keyword)
+    if old is None or old == "":
+        old = []
+    elif not isinstance(old, MultiValue):
+        old = [old]
+    setattr(ds, keyword, [*old, value])
+
+
+def mark_as_lossy_derivative(ds, ratio):
+    """Give a lossy copy its own identity and compression history (DICOM PS3.3 C.7.6.1.1.5)."""
+    ds.SOPInstanceUID = generate_uid()
+    ds.file_meta.MediaStorageSOPInstanceUID = ds.SOPInstanceUID
+
+    image_type = ds.get("ImageType")
+    if not isinstance(image_type, MultiValue) or len(image_type) < 2:
+        image_type = ["DERIVED", "SECONDARY"]
+    ds.ImageType = ["DERIVED", *image_type[1:]]
+
+    ds.LossyImageCompression = "01"
+    _append(ds, "LossyImageCompressionRatio", f"{ratio:.2f}")
+    _append(ds, "LossyImageCompressionMethod", "ISO_10918_1")
 
 
 def reencode_jpeg2000_as_jpeg_dicom(input_dir, output_dir="processed"):
@@ -52,10 +77,11 @@ def reencode_jpeg2000_as_jpeg_dicom(input_dir, output_dir="processed"):
         new_ds = ds.copy()
 
         # Update the file meta to JPEG Baseline
-        new_ds.file_meta.TransferSyntaxUID = JPEGBaseline
+        new_ds.file_meta.TransferSyntaxUID = JPEGBaseline8Bit
 
         # Encapsulate new JPEG data
         new_ds.PixelData = encapsulate([jpeg_bytes])
+        mark_as_lossy_derivative(new_ds, arr.nbytes / len(jpeg_bytes))
 
         new_ds.is_little_endian = True
         new_ds.is_implicit_VR = False
