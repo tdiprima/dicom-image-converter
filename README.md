@@ -22,6 +22,7 @@ This project aims to:
   - Re-encodes single-frame, unsigned 8-bit grayscale JPEG 2000 → JPEG.
 - **Known Limitations**:
   - Multi-frame, color and high-bit-depth images are rejected with an error. No output is written for them.
+  - If any file fails, the program continues with the rest, then exits with status 1.
 
 ### Getting Started
 
