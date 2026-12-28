@@ -19,9 +19,9 @@ This project aims to:
 - **What Works**:
   - Reads DICOM files.
   - Detects some image encodings correctly.
+  - Re-encodes single-frame, unsigned 8-bit grayscale JPEG 2000 → JPEG.
 - **Known Limitations**:
-  - Re-encoding JPEG 2000 → JPEG isn't fully functional in Java due to missing codec support.
-  - Additional libraries (like [jai-imageio-jpeg2000](https://github.com/jai-imageio/jai-imageio-jpeg2000) or OpenCV-based plugins) may be required, but can still cause compatibility issues.
+  - Multi-frame, color and high-bit-depth images are rejected with an error. No output is written for them.
 
 ### Getting Started
 
@@ -35,6 +35,8 @@ java -jar target/dicom-image-converter-1.0-SNAPSHOT.jar ./img/
 - **Scripts**:
   - `dicom_jpeg2000_to_jpeg.py` – Decodes JPEG/JPEG 2000 DICOM images to `.jpg` files.
   - `dicom_jpeg2000_to_jpeg_dicom.py` – Re-encodes JPEG 2000 DICOMs into standard JPEG DICOMs.
+- **Supported input**: unsigned 8-bit grayscale or color, single-frame or multi-frame. `dicom_jpeg2000_to_jpeg.py` writes one numbered `.jpg` per frame for multi-frame files.
+- **Errors**: other layouts (such as 12-bit or 16-bit images) and unreadable files are reported and skipped. The script then exits with status 1.
 - **Dependencies**:
   - [pydicom](https://pydicom.github.io/) (tested with 2.4.4, 3.0.1 and 3.0.2; 4.x is not supported)
   - [pylibjpeg](https://github.com/pydicom/pylibjpeg)
@@ -48,10 +50,10 @@ The Python solution is currently the most reliable way to re-encode JPEG 2000 DI
 ## Future Plans
 
 1. **Java Codec Improvements**  
-   Investigate or add the necessary dcm4che Image I/O or JAI ImageIO plugins to fully support JPEG 2000 → JPEG conversion in Java.
+   Support multi-frame and color images in Java.
 
 2. **Refinement & Testing**  
-   Expand test coverage with multi-frame DICOMs, 16-bit grayscale images, and color images.
+   Support 16-bit grayscale images.
 
 3. **Documentation**  
    Provide step-by-step usage instructions for both the Java code and the Python scripts.

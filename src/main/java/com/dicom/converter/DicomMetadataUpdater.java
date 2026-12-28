@@ -32,6 +32,10 @@ public class DicomMetadataUpdater {
 
         markAsLossyDerivative(dicomAttributes, jpegData.length);
 
+        // Offsets into the old JPEG 2000 stream are wrong for the new one
+        dicomAttributes.remove(Tag.ExtendedOffsetTable);
+        dicomAttributes.remove(Tag.ExtendedOffsetTableLengths);
+
         // Replace PixelData with encapsulated JPEG; dcm4che pads odd-length fragments
         Fragments fragments = dicomAttributes.newFragments(Tag.PixelData, VR.OB, 2);
         fragments.add(Value.NULL); // Empty Basic Offset Table

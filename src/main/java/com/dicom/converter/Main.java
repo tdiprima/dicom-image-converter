@@ -48,7 +48,7 @@ public class Main {
             System.out.println("Detected JPEG 2000 encoding in: " + dicomFile.getName());
 
             // Decode JPEG 2000 and convert to standard JPEG
-            BufferedImage rawImage = ImageConverter.decodeJPEG2000(dicomFile); // Decode JPEG 2000
+            BufferedImage rawImage = ImageConverter.decodeJPEG2000(attributes); // Decode JPEG 2000
             byte[] jpegData = ImageConverter.encodeAsJPEG(rawImage); // Encode as JPEG
 
             // Save updated DICOM file in outputDir
